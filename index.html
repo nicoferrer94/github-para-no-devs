@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GitHub para No-Devs — Capacitación Rápida</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface-hover: #1c2129;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --accent: #58a6ff;
+    --accent-glow: rgba(88, 166, 255, 0.15);
+    --green: #3fb950;
+    --green-glow: rgba(63, 185, 80, 0.15);
+    --orange: #d29922;
+    --orange-glow: rgba(210, 153, 34, 0.15);
+    --purple: #bc8cff;
+    --purple-glow: rgba(188, 140, 255, 0.15);
+    --red: #f85149;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'DM Sans', -apple-system, sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  .app {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 24px 20px 80px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    padding: 48px 0 40px;
+    position: relative;
+  }
+
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 2px;
+    background: var(--accent);
+    border-radius: 1px;
+  }
+
+  .header-icon {
+    width: 56px;
+    height: 56px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 28px;
+  }
+
+  .header h1 {
+    font-family: var(--mono);
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+  }
+
+  .header h1 span { color: var(--accent); }
+
+  .header p {
+    color: var(--text-muted);
+    font-size: 15px;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  /* Navigation */
+  .nav {
+    display: flex;
+    gap: 6px;
+    padding: 32px 0 24px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .nav::-webkit-scrollbar { display: none; }
+
+  .nav-btn {
+    flex-shrink: 0;
+    padding: 8px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    color: var(--text-muted);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .nav-btn:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+
+  .nav-btn.active {
+    background: var(--accent-glow);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .nav-btn .nav-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    margin-right: 4px;
+    opacity: 0.6;
+  }
+
+  /* Progress */
+  .progress-bar {
+    height: 3px;
+    background: var(--surface);
+    border-radius: 2px;
+    margin-bottom: 32px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--green));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  /* Sections */
+  .section { display: none; animation: fadeIn 0.3s ease; }
+  .section.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-title {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-title .emoji { font-size: 24px; }
+
+  .section-subtitle {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Content Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    transition: border-color 0.2s;
+  }
+
+  .card:hover { border-color: #484f58; }
+
+  .card-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+
+  .card-label.blue { color: var(--accent); background: var(--accent-glow); }
+  .card-label.green { color: var(--green); background: var(--green-glow); }
+  .card-label.orange { color: var(--orange); background: var(--orange-glow); }
+  .card-label.purple { color: var(--purple); background: var(--purple-glow); }
+
+  .card h3 {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+
+  .card p {
+    color: var(--text-muted);
+    font-size: 14.5px;
+    line-height: 1.65;
+  }
+
+  .card p strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  /* Analogy block */
+  .analogy {
+    background: var(--accent-glow);
+    border-left: 3px solid var(--accent);
+    padding: 16px 20px;
+    border-radius: 0 8px 8px 0;
+    margin: 16px 0;
+  }
+
+  .analogy p {
+    color: var(--text) !important;
+    font-size: 14px;
+  }
+
+  .analogy .analogy-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* Code-like blocks */
+  .code-block {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 14px 0;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.8;
+    overflow-x: auto;
+  }
+
+  .code-block .comment { color: var(--text-muted); }
+  .code-block .path { color: var(--green); }
+  .code-block .cmd { color: var(--accent); }
+  .code-block .flag { color: var(--orange); }
+
+  /* Checklist */
+  .checklist {
+    list-style: none;
+    margin: 14px 0;
+  }
+
+  .checklist li {
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(48, 54, 61, 0.5);
+    font-size: 14.5px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .checklist li:last-child { border-bottom: none; }
+
+  .check-icon {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    margin-top: 2px;
+  }
+
+  .check-icon.do { background: var(--green-glow); color: var(--green); }
+  .check-icon.dont { background: rgba(248, 81, 73, 0.15); color: var(--red); }
+
+  /* Diagram */
+  .diagram {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 20px 0;
+    text-align: center;
+  }
+
+  .diagram-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 8px 0;
+  }
+
+  .diagram-box {
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid;
+  }
+
+  .diagram-box.lovable { background: var(--purple-glow); border-color: var(--purple); color: var(--purple); }
+  .diagram-box.github { background: var(--accent-glow); border-color: var(--accent); color: var(--accent); }
+  .diagram-box.server { background: var(--green-glow); border-color: var(--green); color: var(--green); }
+  .diagram-box.team { background: var(--orange-glow); border-color: var(--orange); color: var(--orange); }
+
+  .diagram-arrow {
+    color: var(--text-muted);
+    font-size: 18px;
+  }
+
+  .diagram-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* Warning/Tip blocks */
+  .tip {
+    background: var(--green-glow);
+    border-left: 3px solid var(--green);
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  .tip strong { color: var(--green); }
+
+  .warning {
+    background: rgba(248, 81, 73, 0.08);
+    border-left: 3px solid var(--red);
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  .warning strong { color: var(--red); }
+
+  /* Footer nav */
+  .footer-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 36px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  .footer-btn {
+    padding: 10px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .footer-btn:hover {
+    background: var(--surface-hover);
+    border-color: #484f58;
+  }
+
+  .footer-btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0d1117;
+    font-weight: 600;
+  }
+
+  .footer-btn.primary:hover {
+    background: #79b8ff;
+  }
+
+  .footer-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .page-indicator {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* Vocab table */
+  .vocab-grid {
+    display: grid;
+    gap: 12px;
+    margin: 14px 0;
+  }
+
+  .vocab-item {
+    display: flex;
+    gap: 14px;
+    padding: 14px 16px;
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .vocab-term {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
+    min-width: 90px;
+  }
+
+  .vocab-def {
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .app { padding: 16px 14px 60px; }
+    .header { padding: 32px 0 28px; }
+    .header h1 { font-size: 22px; }
+    .section-title { font-size: 18px; }
+    .card { padding: 18px; }
+    .diagram-row { gap: 8px; }
+    .diagram-box { padding: 8px 12px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <div class="header">
+    <div class="header-icon">🐙</div>
+    <h1>GitHub <span>para no-devs</span></h1>
+    <p>Guía práctica para CMOs que hacen cosas con código sin querer ser programadores</p>
+  </div>
+
+  <div class="nav" id="nav"></div>
+  <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+
+  <div id="content"></div>
+
+  <div class="footer-nav">
+    <button class="footer-btn" id="prevBtn" onclick="navigate(-1)">← Anterior</button>
+    <span class="page-indicator" id="pageIndicator"></span>
+    <button class="footer-btn primary" id="nextBtn" onclick="navigate(1)">Siguiente →</button>
+  </div>
+</div>
+
+<script>
+const sections = [
+  {
+    nav: "Qué es",
+    title: "📦 ¿Qué es GitHub realmente?",
+    subtitle: "Olvidate de lo que te dijeron los programadores. Acá va la versión honesta.",
+    content: `
+      <div class="card">
+        <span class="card-label blue">En una oración</span>
+        <h3>GitHub es Google Drive para código</h3>
+        <p>Es un lugar en la nube donde guardás tu código, podés ver toda la historia de cambios, y otras personas pueden ver o colaborar en tus proyectos. Nada más y nada menos.</p>
+      </div>
+
+      <div class="analogy">
+        <div class="analogy-tag">🔁 Analogía</div>
+        <p>Pensalo como Google Docs vs. archivos de Word. Word guardás una versión, la mandás por mail, alguien la edita, te la devuelve... un quilombo. Google Docs tiene una sola versión y ves quién cambió qué y cuándo. <strong>GitHub hace exactamente eso pero con código.</strong></p>
+      </div>
+
+      <div class="card">
+        <span class="card-label green">Lo importante</span>
+        <h3>GitHub ≠ Git</h3>
+        <p><strong>Git</strong> es la herramienta técnica que usan los programadores en la terminal (pantalla negra con comandos). <strong>GitHub</strong> es la plataforma web donde se sube todo eso. Vos podés usar GitHub sin tocar Git directamente — Lovable lo hace por vos.</p>
+      </div>
+
+      <div class="card">
+        <span class="card-label orange">Dato clave</span>
+        <h3>Ya lo estás usando sin saberlo</h3>
+        <p>Cuando creás un proyecto en Lovable y lo conectás a GitHub (que Lovable te ofrece hacer), cada cambio que hacés se guarda automáticamente como un "commit" en GitHub. Lovable maneja Git por detrás sin que te des cuenta.</p>
+      </div>
+    `
+  },
+  {
+    nav: "Vocabulario",
+    title: "🗣️ Vocabulario mínimo viable",
+    subtitle: "Solo las 7 palabras que necesitás saber. El resto es ruido.",
+    content: `
+      <div class="vocab-grid">
+        <div class="vocab-item">
+          <span class="vocab-term">Repository (repo)</span>
+          <span class="vocab-def">Una carpeta de proyecto. testpersonalidad.com.ar sería un repo, testvocacional.ar otro, etc.</span>
+        </div>
+        <div class="vocab-item">
+          <span class="vocab-term">Commit</span>
+          <span class="vocab-def">Un "guardado" con descripción. Cada vez que Lovable guarda un cambio en GitHub, crea un commit. Es como un checkpoint.</span>
+        </div>
+        <div class="vocab-item">
+          <span class="vocab-term">Branch</span>
+          <span class="vocab-def">Una copia paralela del proyecto para probar cosas sin romper la versión principal. La principal se llama "main".</span>
+        </div>
+        <div class="vocab-item">
+          <span class="vocab-term">Push</span>
+          <span class="vocab-def">Subir cambios al repositorio en GitHub. Lovable hace push automático cada vez que editás algo.</span>
+        </div>
+        <div class="vocab-item">
+          <span class="vocab-term">Pull Request (PR)</span>
+          <span class="vocab-def">Un pedido para incorporar cambios de una branch a otra. Es como decir "revisá esto antes de que lo meta en producción".</span>
+        </div>
+        <div class="vocab-item">
+          <span class="vocab-term">README</span>
+          <span class="vocab-def">Un archivo que describe el proyecto. Es lo primero que ve alguien cuando entra a tu repo. Como la portada de un deck.</span>
+        </div>
+        <div class="vocab-item">
+          <span class="vocab-term">Fork</span>
+          <span class="vocab-def">Copiar el proyecto de otra persona a tu cuenta para modificarlo. Usado mucho en open source.</span>
+        </div>
+      </div>
+
+      <div class="tip">
+        <strong>Tip:</strong> No necesitás memorizar esto. Es solo para que no te pierdas cuando un dev te diga "pusheé a la branch de staging" o "mandé un PR". Ahora sabés de qué habla.
+      </div>
+    `
+  },
+  {
+    nav: "Flujo Lovable",
+    title: "🔄 Cómo funciona Lovable + GitHub",
+    subtitle: "Tu flujo actual ya incluye GitHub. Así se conectan.",
+    content: `
+      <div class="diagram">
+        <div class="diagram-row">
+          <div class="diagram-box lovable">Lovable</div>
+          <span class="diagram-arrow">→ push automático →</span>
+          <div class="diagram-box github">GitHub</div>
+        </div>
+        <div class="diagram-label">Cada cambio en Lovable genera un commit en tu repo de GitHub</div>
+        <br>
+        <div class="diagram-row">
+          <div class="diagram-box github">GitHub</div>
+          <span class="diagram-arrow">→ deploy automático →</span>
+          <div class="diagram-box server">Sitio en vivo</div>
+        </div>
+        <div class="diagram-label">Lovable hostea tu sitio, pero si querés moverlo a otro hosting, el código está en GitHub</div>
+        <br>
+        <div class="diagram-row">
+          <div class="diagram-box github">GitHub</div>
+          <span class="diagram-arrow">← puede acceder ←</span>
+          <div class="diagram-box team">Dev de tu equipo</div>
+        </div>
+        <div class="diagram-label">Cualquier dev puede clonar el repo y trabajar en el proyecto sin Lovable</div>
+      </div>
+
+      <div class="card">
+        <span class="card-label purple">Para activarlo</span>
+        <h3>Conectar Lovable a GitHub</h3>
+        <p>En tu proyecto de Lovable, andá a <strong>Settings → GitHub</strong> y conectá tu cuenta. Lovable te va a pedir crear un repo nuevo o conectar uno existente. Una vez hecho, cada vez que Lovable genera código, se sube solo a GitHub. <strong>No tenés que hacer nada más.</strong></p>
+      </div>
+
+      <div class="card">
+        <span class="card-label blue">¿Y si ya tengo proyectos sin conectar?</span>
+        <h3>Conectalos ahora</h3>
+        <p>Podés conectar proyectos existentes de Lovable a GitHub en cualquier momento. Va a crear el repo con todo el código actual y de ahí en adelante sincroniza automáticamente. <strong>Hacelo con testpersonalidad, testvocacional, y cualquier otro proyecto activo.</strong></p>
+      </div>
+
+      <div class="warning">
+        <strong>Ojo:</strong> Si borrás el repo en GitHub, no perdés nada en Lovable (el código sigue ahí). Pero si Lovable deja de existir o cambia algo, tu backup en GitHub es lo que te salva.
+      </div>
+    `
+  },
+  {
+    nav: "Buenas prácticas",
+    title: "✅ Buenas prácticas para tu perfil",
+    subtitle: "Qué hacer y qué NO hacer con tu cuenta de GitHub.",
+    content: `
+      <div class="card">
+        <span class="card-label green">Hacé esto</span>
+        <h3>Lo que sí vale la pena</h3>
+        <ul class="checklist">
+          <li>
+            <span class="check-icon do">✓</span>
+            <span><strong>Un repo por proyecto.</strong> testpersonalidad = un repo. testvocacional = otro. padelya = otro. Nunca metas todo en un solo repo.</span>
+          </li>
+          <li>
+            <span class="check-icon do">✓</span>
+            <span><strong>README decente en cada repo.</strong> Nombre del proyecto, qué hace, link al sitio en vivo. 5 líneas alcanza. Es tu carta de presentación.</span>
+          </li>
+          <li>
+            <span class="check-icon do">✓</span>
+            <span><strong>Nombres descriptivos para los repos.</strong> "testpersonalidad-ar" es claro. "proyecto-1" no dice nada.</span>
+          </li>
+          <li>
+            <span class="check-icon do">✓</span>
+            <span><strong>Repos públicos para side projects, privados para Filadd.</strong> Tus proyectos personales públicos sirven como portfolio. Los de la empresa van privados.</span>
+          </li>
+          <li>
+            <span class="check-icon do">✓</span>
+            <span><strong>Completá tu perfil.</strong> Foto, bio corta ("CMO @ Filadd | Building edtech products"), ubicación. Que no sea un perfil fantasma.</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <span class="card-label orange">No hagas esto</span>
+        <h3>Errores comunes de no-devs</h3>
+        <ul class="checklist">
+          <li>
+            <span class="check-icon dont">✗</span>
+            <span><strong>No subas API keys, contraseñas ni tokens.</strong> Si tu código tiene claves de MercadoPago o credenciales, asegurate de que estén en un archivo .env que NO se suba a GitHub. Lovable maneja esto bien generalmente.</span>
+          </li>
+          <li>
+            <span class="check-icon dont">✗</span>
+            <span><strong>No ignores las notificaciones.</strong> Si un dev te manda un Pull Request, revisalo. No tiene que ser técnico, con un "dale, aprobado" alcanza si confiás.</span>
+          </li>
+          <li>
+            <span class="check-icon dont">✗</span>
+            <span><strong>No intentes aprender la terminal de Git.</strong> En serio. Para tu uso, la interfaz web de GitHub + Lovable es más que suficiente.</span>
+          </li>
+          <li>
+            <span class="check-icon dont">✗</span>
+            <span><strong>No dejes repos sin README.</strong> Un repo sin README es como un local sin cartel. Nadie sabe qué es.</span>
+          </li>
+        </ul>
+      </div>
+    `
+  },
+  {
+    nav: "README",
+    title: "📝 Cómo escribir un buen README",
+    subtitle: "Template que podés copiar y adaptar en 2 minutos.",
+    content: `
+      <div class="card">
+        <span class="card-label blue">Template</span>
+        <h3>Copiá esto y adaptalo</h3>
+        <p>No necesitás más que esto para cada proyecto. Es simple, claro, y profesional:</p>
+        <div class="code-block">
+<span class="comment"># 🧪 Test de Personalidad Argentina</span>
+
+<span class="path">Tests de Eneagrama, MBTI y Rorschach online.
+Gratuitos, en español, con resultados instantáneos.</span>
+
+<span class="comment">## 🔗 Link</span>
+<span class="cmd">https://testpersonalidad.com.ar</span>
+
+<span class="comment">## 📊 Stack</span>
+<span class="flag">Hecho con Lovable · React · Supabase · MercadoPago</span>
+
+<span class="comment">## 🧑 Autor</span>
+<span class="path">Nicolás — CMO @ Filadd</span>
+<span class="cmd">Contacto: [tu LinkedIn o mail]</span>
+        </div>
+      </div>
+
+      <div class="tip">
+        <strong>Pro tip:</strong> GitHub renderiza el README automáticamente cuando alguien entra a tu repo. Es literalmente lo primero que ven. Pensalo como el hero de una landing page.
+      </div>
+
+      <div class="card">
+        <span class="card-label purple">Opcional pero copado</span>
+        <h3>Sumá badges (medallitas)</h3>
+        <p>Los badges son íconos chiquitos que muestran info del proyecto. No son necesarios pero quedan profesionales. Podés agregarlos con una línea de texto en el README. Ejemplo:</p>
+        <div class="code-block">
+<span class="cmd">![Status](https://img.shields.io/badge/status-live-brightgreen)</span>
+<span class="cmd">![Made with](https://img.shields.io/badge/made%20with-Lovable-purple)</span>
+        </div>
+        <p style="margin-top: 12px;">Esto muestra medallitas de colores que dicen "status: live" y "made with: Lovable". Buscá <strong>shields.io</strong> para crear los tuyos.</p>
+      </div>
+    `
+  },
+  {
+    nav: "Colaboración",
+    title: "🤝 Cómo colaborar con devs",
+    subtitle: "El flujo para que un programador de tu equipo pueda trabajar en tus proyectos.",
+    content: `
+      <div class="card">
+        <span class="card-label blue">Escenario típico</span>
+        <h3>"Necesito que un dev toque mi proyecto"</h3>
+        <p>Supongamos que querés que un programador de Filadd le agregue algo a testpersonalidad que está fuera de lo que Lovable puede hacer. El flujo sería:</p>
+        <div class="code-block">
+<span class="comment">1.</span> <span class="path">Tu proyecto ya está en GitHub (conectado desde Lovable)</span>
+<span class="comment">2.</span> <span class="cmd">Le das acceso al dev como "collaborator" en el repo</span>
+<span class="comment">3.</span> <span class="path">El dev clona el repo, hace los cambios</span>
+<span class="comment">4.</span> <span class="flag">Te manda un Pull Request (PR)</span>
+<span class="comment">5.</span> <span class="cmd">Vos lo revisás en GitHub (interfaz web, sin terminal)</span>
+<span class="comment">6.</span> <span class="path">Si está bien, apretás "Merge" y los cambios se integran</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="card-label green">Cómo dar acceso</span>
+        <h3>Agregar un collaborator</h3>
+        <p>En tu repo de GitHub: <strong>Settings → Collaborators → Add people</strong>. Ponés el usuario de GitHub del dev y listo. Puede ver el código, hacer branches, y mandar PRs. No puede romper tu versión principal porque los cambios pasan por PR.</p>
+      </div>
+
+      <div class="analogy">
+        <div class="analogy-tag">🔁 Analogía</div>
+        <p>Es como dar acceso de "editor" en Google Docs pero con una capa de aprobación. El dev puede proponer cambios, pero vos decidís si se aplican o no al proyecto final.</p>
+      </div>
+
+      <div class="warning">
+        <strong>Importante:</strong> Si el dev pushea directo a "main" sin PR, los cambios entran sin tu aprobación. Podés proteger la branch main desde Settings → Branches → Add rule → Require a pull request before merging. Así nadie mete cambios sin tu OK.
+      </div>
+    `
+  },
+  {
+    nav: "GitHub + IA",
+    title: "🤖 GitHub en la era de la IA",
+    subtitle: "Por qué los devs están tan emocionados y qué te sirve a vos.",
+    content: `
+      <div class="card">
+        <span class="card-label purple">De esto hablan los devs</span>
+        <h3>GitHub Copilot y Claude Code</h3>
+        <p>Los devs están emocionados porque ahora pueden usar IA directamente dentro de su editor de código para que les sugiera, complete, y hasta genere código entero. <strong>GitHub Copilot</strong> (de Microsoft/GitHub) y <strong>Claude Code</strong> (de Anthropic) son las herramientas principales.</p>
+        <p style="margin-top: 10px;">Para ellos esto es revolucionario porque acorta su flujo de trabajo. <strong>Para vos, Lovable ya hace esto de forma más accesible.</strong> Es la misma idea pero con distinta interfaz.</p>
+      </div>
+
+      <div class="card">
+        <span class="card-label blue">Lo que sí te sirve</span>
+        <h3>GitHub como input para la IA</h3>
+        <p>Cuando tu código está en GitHub, podés pasarle el link de un repo a Claude y decirle <strong>"revisá este proyecto y decime qué mejorar"</strong> o <strong>"este es mi código, agregale tal funcionalidad"</strong>. GitHub se convierte en la fuente de verdad de tu proyecto que cualquier IA puede leer.</p>
+      </div>
+
+      <div class="card">
+        <span class="card-label orange">Tu ventaja competitiva</span>
+        <h3>No necesitás el workflow de dev</h3>
+        <p>Los programadores van: <strong>IDE → Git → GitHub → Deploy</strong>. Vos vas: <strong>Lovable → GitHub (automático) → Deploy (automático)</strong>. Llegás al mismo resultado con menos pasos. No es que seas menos técnico, es que usás mejores abstracciones. Y eso es exactamente lo que un buen CMO debería hacer.</p>
+      </div>
+
+      <div class="tip">
+        <strong>Sobre la discusión con tu equipo:</strong> Los devs no están equivocados en que GitHub es importante. Pero tu stack (Lovable + Claude + GitHub como backup) es perfectamente válido y profesional. La diferencia es de flujo de trabajo, no de calidad de resultado.
+      </div>
+    `
+  },
+  {
+    nav: "Acción",
+    title: "🚀 Plan de acción concreto",
+    subtitle: "Lo que tenés que hacer esta semana. 30 minutos en total.",
+    content: `
+      <div class="card">
+        <span class="card-label green">10 minutos</span>
+        <h3>Paso 1: Armá tu perfil de GitHub</h3>
+        <p>Andá a <strong>github.com</strong>, creá una cuenta (o logueate si ya tenés). Completá: foto profesional, bio ("CMO @ Filadd | Building edtech across LATAM & India"), ubicación (Córdoba, Argentina), y tu sitio web.</p>
+      </div>
+
+      <div class="card">
+        <span class="card-label green">10 minutos</span>
+        <h3>Paso 2: Conectá tus proyectos de Lovable</h3>
+        <p>Entrá a cada proyecto activo en Lovable y conectalo a GitHub desde Settings. Empezá con <strong>testpersonalidad.com.ar</strong> y <strong>testvocacional.ar</strong>. Lovable crea el repo automáticamente.</p>
+      </div>
+
+      <div class="card">
+        <span class="card-label green">10 minutos</span>
+        <h3>Paso 3: Escribí un README para cada uno</h3>
+        <p>Usá el template de la sección anterior. En GitHub, entrá al repo → click en "Add a README" o editá el existente. Escribilo directo en la web, dale a "Commit changes", y listo.</p>
+      </div>
+
+      <div class="card" style="border-color: var(--accent); background: var(--accent-glow);">
+        <h3 style="color: var(--accent);">Y después... nada más</h3>
+        <p>En serio. Con esto ya tenés GitHub funcionando para vos. De acá en adelante, Lovable hace el push automático, vos tenés backup, y si un dev necesita algo, le mandás el link del repo. <strong>No hay paso 4.</strong></p>
+      </div>
+
+      <div class="tip">
+        <strong>Bonus opcional:</strong> Si querés quedar bien con los devs de tu equipo, mandales el link a tus repos y deciles "para que vean lo que estoy armando". Van a respetar que tengas proyectos reales en GitHub más que cualquier curso o certificación.
+      </div>
+    `
+  }
+];
+
+let current = 0;
+
+function render() {
+  // Nav
+  document.getElementById('nav').innerHTML = sections.map((s, i) =>
+    `<button class="nav-btn ${i === current ? 'active' : ''}" onclick="goTo(${i})">
+      <span class="nav-num">${i + 1}</span>${s.nav}
+    </button>`
+  ).join('');
+
+  // Progress
+  document.getElementById('progress').style.width = `${((current + 1) / sections.length) * 100}%`;
+
+  // Content
+  const s = sections[current];
+  document.getElementById('content').innerHTML = `
+    <div class="section active">
+      <div class="section-title"><span class="emoji"></span>${s.title}</div>
+      <div class="section-subtitle">${s.subtitle}</div>
+      ${s.content}
+    </div>
+  `;
+
+  // Footer
+  document.getElementById('prevBtn').disabled = current === 0;
+  document.getElementById('nextBtn').textContent = current === sections.length - 1 ? '✓ Fin' : 'Siguiente →';
+  document.getElementById('nextBtn').disabled = current === sections.length - 1;
+  document.getElementById('pageIndicator').textContent = `${current + 1} / ${sections.length}`;
+
+  // Scroll to top
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function navigate(dir) {
+  const next = current + dir;
+  if (next >= 0 && next < sections.length) {
+    current = next;
+    render();
+  }
+}
+
+function goTo(i) {
+  current = i;
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
